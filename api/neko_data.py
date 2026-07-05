@@ -79,10 +79,7 @@ def http_get(url, headers=None, timeout=10):
 # ============================================================
 
 def fetch_deepseek_data():
-    """
-    从 Neko 维护的 Gist 获取 DeepSeek 用量数据。
-    Gist 由 Neko 每小时自动更新，数据来自 AstrBot 和 DeepSeek API。
-    """
+    """从 Neko 维护的 Gist 获取 DeepSeek 用量数据"""
     try:
         resp = http_get(NEKO_GIST_URL, timeout=15)
         if not resp:
@@ -220,29 +217,21 @@ def build_response():
 
 
 # ============================================================
-# Vercel 接口 (BaseHTTPRequestHandler, Vercel 原生支持)
+# Vercel WSGI 接口 (Vercel Python 标准格式)
 # ============================================================
 
-from http.server import BaseHTTPRequestHandler
-
-
-class handler(BaseHTTPRequestHandler):
-    """Vercel Python 运行时自动调用的处理器"""
-
-    def do_GET(self):
-        response = build_response()
-        body = json.dumps(response, ensure_ascii=False, indent=2)
-
-        self.send_response(200)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
-        self.send_header("Cache-Control", "no-store, max-age=0")
-        self.send_header("Access-Control-Allow-Origin", "*")
-        self.end_headers()
-        self.wfile.write(body.encode("utf-8"))
-
-    def log_message(self, format, *args):
-        # 静默日志，避免刷屏
-        pass
+def application(environ, start_response):
+    """WSGI 应用入口 - Vercel Python 自动识别 application 对象"""
+    status = "200 OK"
+    response = build_response()
+    body = json.dumps(response, ensure_ascii=False, indent=2)
+    headers = [
+        ("Content-Type", "application/json; charset=utf-8"),
+        ("Cache-Control", "no-store, max-age=0"),
+        ("Access-Control-Allow-Origin", "*"),
+    ]
+    start_response(status, headers)
+    return [body.encode("utf-8")]
 
 
 # ============================================================
