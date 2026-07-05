@@ -1,2 +1,0 @@
-# Vercel Python 运行时已自带 urllib, json 等标准库
-# 无需额外依赖
