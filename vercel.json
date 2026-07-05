@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/neko_data", "destination": "/api/neko_data" }
+  ]
+}
